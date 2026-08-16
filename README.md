@@ -4,6 +4,8 @@
 
 **Master Audio Processing & Editing Suite in Your Browser**
 
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Launch_App-0088ff?style=for-the-badge)](https://audio-studio-by-emerald.netlify.app/)
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Build](https://img.shields.io/badge/Status-Production_Ready-success)
 ![Platform](https://img.shields.io/badge/Platform-Web_Browser-orange)
@@ -20,6 +22,8 @@
 ## 🌟 Overview
 
 **AudioStudio Ultra** brings desktop-class audio manipulation directly to the browser with zero server latency. Built for creators, sound designers, and media editors, it decodes multi-format video and audio files into high-quality MP3 masters locally on your device.
+
+👉 **Try it live:** [audio-studio-by-emerald.netlify.app](https://audio-studio-by-emerald.netlify.app/)
 
 ---
 
@@ -48,9 +52,9 @@
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
-1. Open `index.html` in any modern web browser.
+1. Open [AudioStudio Ultra](https://audio-studio-by-emerald.netlify.app/) in your browser.
 2. Drag and drop your audio or video file onto the drop zone.
 3. Select your trim range using the waveform handles.
 4. Choose an audio preset, adjust speed or bitrate, and set your ID3 tags.
