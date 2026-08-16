@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AudioStudio Ultra - Master Creator Suite</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Audio Processing Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/browser-id3-writer@4.4.0/dist/browser-id3-writer.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0a0b0d;
+      --panel-bg: #14161b;
+      --panel-border: #232730;
+      --accent-blue: #0088ff;
+      --accent-purple: #8a2be2;
+      --accent-active: #00d2ff;
+      --text-main: #f0f2f5;
+      --text-muted: #7e889b;
+      --success-color: #00e676;
+      --warning-color: #ffab00;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--panel-bg);
+      border-radius: 16px;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #0e1013;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 { font-size: 1.1rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
+    header h1 i { color: var(--accent-blue); }
+
+    .brand-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, rgba(0, 136, 255, 0.2), rgba(138, 43, 226, 0.2));
+      border: 1px solid var(--accent-blue);
+      padding: 5px 12px; border-radius: 20px;
+      font-size: 0.75rem; color: var(--accent-active); font-weight: 700;
+    }
+
+    .main-content { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-height: 85vh; overflow-y: auto; }
+
+    /* Meta Info Bar */
+    .meta-bar {
+      display: grid; grid-template-columns: auto 1fr; gap: 14px;
+      align-items: center; background: #0f1115; padding: 12px;
+      border-radius: 10px; border: 1px solid var(--panel-border);
+    }
+
+    .cover-art-box {
+      width: 64px; height: 64px; border-radius: 8px; background: linear-gradient(135deg, #1f2430, #0f1115);
+      border: 1px dashed var(--accent-blue); display: flex;
+      align-items: center; justify-content: center; cursor: pointer; overflow: hidden; position: relative;
+    }
+    .cover-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-hover-tag {
+      position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.7);
+      font-size: 0.55rem; text-align: center; color: #fff; padding: 2px 0;
+    }
+
+    .title-input-group { display: flex; flex-direction: column; gap: 6px; }
+    .title-input-group label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+    .title-input {
+      background: transparent; border: none; border-bottom: 1px solid var(--panel-border);
+      color: #fff; font-size: 1rem; font-weight: 700; padding: 4px 0; outline: none;
+      touch-action: auto; user-select: auto; transition: border-color 0.2s;
+    }
+    .title-input:focus { border-color: var(--accent-blue); }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--panel-border); border-radius: 10px;
+      padding: 36px 16px; text-align: center; cursor: pointer; background: #0f1115;
+      transition: all 0.2s;
+    }
+    .drop-zone:hover { border-color: var(--accent-blue); background: #12151c; }
+    .drop-zone i { font-size: 2.5rem; color: var(--accent-blue); margin-bottom: 8px; }
+
+    /* Waveform & Timeline */
+    .waveform-wrapper {
+      position: relative; background: #0a0b0d; border: 1px solid var(--panel-border);
+      border-radius: 10px; padding: 12px;
+    }
+
+    canvas { width: 100%; height: 140px; display: block; border-radius: 6px; }
+
+    .time-display {
+      display: flex; justify-content: space-between; font-family: monospace;
+      font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; font-weight: 600;
+    }
+
+    /* Grid Layout for Tool Controls */
+    .section-title {
+      font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted);
+      font-weight: 700; letter-spacing: 0.8px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+    }
+
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    .panel-card {
+      background: #0f1115; border: 1px solid var(--panel-border); border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* Quick Preset Buttons */
+    .preset-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      background: #1a1d24; border: 1px solid var(--panel-border); color: var(--text-main);
+      padding: 6px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 4px; transition: all 0.2s;
+    }
+    .pill-btn.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+
+    /* Range Sliders */
+    .slider-group { display: flex; flex-direction: column; gap: 4px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); }
+    input[type="range"] {
+      width: 100%; height: 4px; background: #232730; border-radius: 2px;
+      outline: none; accent-color: var(--accent-blue); touch-action: auto;
+    }
+
+    /* Checkboxes & Toggles */
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+
+    /* Action Toolbar */
+    .action-row { display: flex; gap: 10px; margin-top: 6px; }
+    .btn {
+      flex: 1; padding: 14px 16px; border: none; border-radius: 8px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: #1c2029; color: var(--text-main); border: 1px solid var(--panel-border); }
+    .btn-secondary:hover { background: #252a36; }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    /* Status Bar */
+    .status-bar {
+      background: #0e1013; padding: 10px 18px; border-top: 1px solid var(--panel-border);
+      font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); display: inline-block; margin-right: 6px; }
+    .dot.active { background: var(--success-color); box-shadow: 0 0 8px var(--success-color); }
+    .dot.working { background: var(--warning-color); box-shadow: 0 0 8px var(--warning-color); }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1><i class="fa-solid fa-wave-square"></i> AudioStudio Ultra</h1>
+    <div class="brand-badge"><i class="fa-solid fa-gem"></i> Emerald Studio Pro</div>
+  </header>
+
+  <div class="main-content">
+    <!-- Meta Bar -->
+    <div class="meta-bar">
+      <div class="cover-art-box" id="coverBox">
+        <img id="coverImg" src="" alt="Cover Art">
+        <div class="cover-hover-tag">CHANGE ART</div>
+        <input type="file" id="coverInput" accept="image/*" style="display: none;">
+      </div>
+      <div class="title-input-group">
+        <label>Track Title & Subtitle Metadata</label>
+        <input type="text" class="title-input" id="trackTitle" value="Audio | Emerald Studio">
+      </div>
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="drop-zone" id="dropZone">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <p style="font-weight: 700; margin-bottom: 4px; font-size: 1rem;">Tap to select Audio or Video file</p>
+      <p style="font-size: 0.78rem; color: var(--text-muted);">Supports MP3, WAV, AAC, M4A, MP4, MOV, WEBM, MKV & Voice Notes</p>
+      <input type="file" id="audioInput" accept="audio/*,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi" style="display: none;">
+    </div>
+
+    <!-- Waveform Box -->
+    <div class="waveform-wrapper" id="waveformWrapper" style="display: none;">
+      <canvas id="waveformCanvas"></canvas>
+      <div class="time-display">
+        <span id="timeCurrent">00:00.00</span>
+        <span id="timeSelection" style="color: var(--accent-active);">Sel: 0.00s</span>
+        <span id="timeTotal">00:00.00</span>
+      </div>
+    </div>
+
+    <!-- Smart Controls -->
+    <div class="controls-grid" id="controlsGrid">
+      
+      <!-- Panel 1: Sound Enhancer Presets -->
+      <div class="panel-card">
+        <div class="section-title"><i class="fa-solid fa-sliders"></i> Master Presets</div>
+        <div class="preset-pills">
+          <button class="pill-btn active" data-preset="flat"><i class="fa-solid fa-minus"></i> Flat</button>
+          <button class="pill-btn" data-preset="whatsapp"><i class="fa-solid fa-comment-dots"></i> WA Voice Boost</button>
+          <button class="pill-btn" data-preset="bass"><i class="fa-solid fa-drum"></i> Bass Punch</button>
+          <button class="pill-btn" data-preset="radio"><i class="fa-solid fa-radio"></i> Vintage Radio</button>
+        </div>
+      </div>
+
+      <!-- Panel 2: Artist & Subtitle -->
+      <div class="panel-card">
+        <div class="section-title"><i class="fa-solid fa-user-tag"></i> Branding Tag</div>
+        <input type="text" class="title-input" id="artistTag" value="Emerald Studio" style="width: 100%;">
+        <div class="preset-pills" style="margin-top: 4px;">
+          <button class="pill-btn" id="tagPreset1">+ DigiSpace</button>
+          <button class="pill-btn" id="tagPreset2">+ AudioStudio Ultra</button>
+        </div>
+      </div>
+
+      <!-- Panel 3: Speed & Pitch Shift -->
+      <div class="panel-card">
+        <div class="section-title"><i class="fa-solid fa-gauge-high"></i> Speed & Pitch</div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Playback Speed</span><span id="speedVal" style="color: var(--accent-active);">1.0x</span></div>
+          <input type="range" id="speedSlider" min="0.5" max="2.0" value="1.0" step="0.05" disabled>
+        </div>
+      </div>
+
+      <!-- Panel 4: Compression & Quality -->
+      <div class="panel-card">
+        <div class="section-title"><i class="fa-solid fa-file-audio"></i> MP3 Bitrate / Size</div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Bitrate Target</span><span id="bitrateVal" style="color: var(--accent-active);">64 kbps</span></div>
+          <input type="range" id="bitrateSlider" min="32" max="192" value="64" step="32" disabled>
+        </div>
+        <div class="toggle-row" style="margin-top: 4px;">
+          <span>Fade In / Fade Out</span>
+          <input type="checkbox" id="fadeToggle" style="accent-color: var(--accent-blue);" checked disabled>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Actions -->
+    <div class="action-row">
+      <button class="btn btn-secondary" id="playBtn" disabled><i class="fa-solid fa-play"></i> Preview Clip</button>
+      <button class="btn btn-primary" id="exportBtn" disabled><i class="fa-solid fa-wand-magic-sparkles"></i> Export Master MP3</button>
+    </div>
+  </div>
+
+  <!-- Status Footer -->
+  <div class="status-bar">
+    <div><span class="dot" id="statusDot"></span><span id="statusText">Ready — Import audio or video file</span></div>
+    <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">LAME Fast MP3 Engine</span>
+  </div>
+</div>
+
+<script>
+  let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  let audioBuffer = null;
+  let activeSource = null;
+  let coverBuffer = null;
+
+  // Direct Hosted Celestial Artwork URL
+  const defaultCoverUrl = "https://i.ibb.co/CsMP9XN6/1001115130.png";
+
+  let startRatio = 0.0;
+  let endRatio = 1.0;
+  let playheadRatio = 0.0;
+  let activeDragHandle = null;
+
+  let isPlaying = false;
+  let playbackStartTime = 0;
+  let playbackStartRatio = 0;
+  let animFrameId = null;
+
+  let activePreset = 'flat';
+
+  const dropZone = document.getElementById('dropZone');
+  const audioInput = document.getElementById('audioInput');
+  const waveformWrapper = document.getElementById('waveformWrapper');
+  const canvas = document.getElementById('waveformCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const coverBox = document.getElementById('coverBox');
+  const coverInput = document.getElementById('coverInput');
+  const coverImg = document.getElementById('coverImg');
+  const trackTitle = document.getElementById('trackTitle');
+  const artistTag = document.getElementById('artistTag');
+
+  const bitrateSlider = document.getElementById('bitrateSlider');
+  const bitrateVal = document.getElementById('bitrateVal');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  const fadeToggle = document.getElementById('fadeToggle');
+
+  const playBtn = document.getElementById('playBtn');
+  const exportBtn = document.getElementById('exportBtn');
+
+  const timeCurrent = document.getElementById('timeCurrent');
+  const timeSelection = document.getElementById('timeSelection');
+  const timeTotal = document.getElementById('timeTotal');
+
+  const statusText = document.getElementById('statusText');
+  const statusDot = document.getElementById('statusDot');
+
+  // Initialize Default Cover
+  async function initDefaultCover() {
+    coverImg.src = defaultCoverUrl;
+    try {
+      const res = await fetch(defaultCoverUrl);
+      coverBuffer = await res.arrayBuffer();
+    } catch (e) {
+      console.warn("Could not pre-fetch default cover buffer for ID3 tagging", e);
+    }
+  }
+  initDefaultCover();
+
+  coverBox.addEventListener('click', () => coverInput.click());
+  coverInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      coverBuffer = await file.arrayBuffer();
+      coverImg.src = URL.createObjectURL(file);
+    }
+  });
+
+  document.getElementById('tagPreset1').addEventListener('click', () => artistTag.value = "Audio | Emerald Studio");
+  document.getElementById('tagPreset2').addEventListener('click', () => artistTag.value = "Studio | Emerald");
+
+  dropZone.addEventListener('click', () => audioInput.click());
+  audioInput.addEventListener('change', (e) => {
+    if (e.target.files.length) loadAudioFile(e.target.files[0]);
+  });
+
+  async function loadAudioFile(file) {
+    updateStatus("Extracting & decoding audio...", "working");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      trackTitle.value = file.name.replace(/\.[^/.]+$/, "");
+
+      startRatio = 0.0;
+      endRatio = 1.0;
+      playheadRatio = 0.0;
+
+      dropZone.style.display = 'none';
+      waveformWrapper.style.display = 'block';
+      [bitrateSlider, speedSlider, fadeToggle, playBtn, exportBtn].forEach(el => el.disabled = false);
+
+      updateStatus("Audio extracted & calibrated successfully", "active");
+      drawWaveform();
+      updateTimeLabels();
+    } catch (err) {
+      updateStatus("Error extracting audio from file", "idle");
+    }
+  }
+
+  function updateStatus(text, type = "idle") {
+    statusText.textContent = text;
+    statusDot.className = "dot " + type;
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds % 1) * 100);
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+  }
+
+  function updateTimeLabels() {
+    if (!audioBuffer) return;
+    const dur = audioBuffer.duration / parseFloat(speedSlider.value);
+    timeCurrent.textContent = formatTime(playheadRatio * dur);
+    timeTotal.textContent = formatTime(dur);
+    timeSelection.textContent = `Sel: ${((endRatio - startRatio) * dur).toFixed(2)}s`;
+  }
+
+  function drawWaveform() {
+    if (!audioBuffer) return;
+    const width = canvas.width = canvas.clientWidth;
+    const height = canvas.height = canvas.clientHeight;
+    const rawData = audioBuffer.getChannelData(0);
+    const step = Math.ceil(rawData.length / width);
+
+    ctx.clearRect(0, 0, width, height);
+
+    const waveGrad = ctx.createLinearGradient(0, 0, 0, height);
+    waveGrad.addColorStop(0, '#00d2ff');
+    waveGrad.addColorStop(1, '#0055ff');
+    ctx.fillStyle = waveGrad;
+
+    for (let i = 0; i < width; i++) {
+      let min = 1.0, max = -1.0;
+      for (let j = 0; j < step; j++) {
+        const datum = rawData[(i * step) + j];
+        if (datum < min) min = datum;
+        if (datum > max) max = datum;
+      }
+      ctx.fillRect(i, (1 + min) * (height / 2), 1, Math.max(1, (max - min) * (height / 2)));
+    }
+
+    const startX = startRatio * width;
+    const endX = endRatio * width;
+    const playheadX = playheadRatio * width;
+
+    ctx.fillStyle = 'rgba(10, 11, 13, 0.75)';
+    ctx.fillRect(0, 0, startX, height);
+    ctx.fillRect(endX, 0, width - endX, height);
+
+    ctx.fillStyle = '#00d2ff';
+    ctx.fillRect(startX - 2, 0, 4, height);
+    ctx.fillRect(endX - 2, 0, 4, height);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(startX - 8, height / 2 - 16, 16, 32);
+    ctx.fillRect(endX - 8, height / 2 - 16, 16, 32);
+
+    ctx.fillStyle = '#ffab00';
+    ctx.fillRect(playheadX - 1.5, 0, 3, height);
+    ctx.beginPath();
+    ctx.arc(playheadX, 10, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function getCanvasRatio(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  }
+
+  function handleStart(e) {
+    if (!audioBuffer) return;
+    const ratio = getCanvasRatio(e);
+    const threshold = 30 / canvas.clientWidth;
+
+    if (Math.abs(ratio - startRatio) < threshold) activeDragHandle = 'start';
+    else if (Math.abs(ratio - endRatio) < threshold) activeDragHandle = 'end';
+    else {
+      activeDragHandle = 'playhead';
+      playheadRatio = Math.max(startRatio, Math.min(endRatio, ratio));
+      if (isPlaying) stopPreview();
+    }
+    drawWaveform();
+    updateTimeLabels();
+  }
+
+  function handleMove(e) {
+    if (!activeDragHandle || !audioBuffer) return;
+    const ratio = getCanvasRatio(e);
+    if (activeDragHandle === 'start') startRatio = Math.min(ratio, endRatio - 0.02);
+    else if (activeDragHandle === 'end') endRatio = Math.max(ratio, startRatio + 0.02);
+    else if (activeDragHandle === 'playhead') playheadRatio = Math.max(startRatio, Math.min(endRatio, ratio));
+
+    drawWaveform();
+    updateTimeLabels();
+  }
+
+  canvas.addEventListener('mousedown', handleStart);
+  window.addEventListener('mousemove', handleMove);
+  window.addEventListener('mouseup', () => activeDragHandle = null);
+  canvas.addEventListener('touchstart', handleStart, { passive: true });
+  window.addEventListener('touchmove', handleMove, { passive: true });
+  window.addEventListener('touchend', () => activeDragHandle = null);
+
+  speedSlider.addEventListener('input', () => {
+    speedVal.textContent = `${parseFloat(speedSlider.value).toFixed(2)}x`;
+    updateTimeLabels();
+  });
+  bitrateSlider.addEventListener('input', () => bitrateVal.textContent = `${bitrateSlider.value} kbps`);
+
+  document.querySelectorAll('.preset-pills .pill-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-pills .pill-btn[data-preset]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activePreset = btn.getAttribute('data-preset');
+    });
+  });
+
+  playBtn.addEventListener('click', () => {
+    if (isPlaying) { stopPreview(); return; }
+    const dur = audioBuffer.duration;
+    if (playheadRatio < startRatio || playheadRatio >= endRatio) playheadRatio = startRatio;
+
+    const speed = parseFloat(speedSlider.value);
+    const startTime = playheadRatio * dur;
+    const duration = ((endRatio * dur) - startTime) / speed;
+
+    activeSource = audioCtx.createBufferSource();
+    activeSource.buffer = audioBuffer;
+    activeSource.playbackRate.value = speed;
+    activeSource.connect(audioCtx.destination);
+    activeSource.start(0, startTime, duration * speed);
+
+    isPlaying = true;
+    playbackStartTime = audioCtx.currentTime;
+    playbackStartRatio = playheadRatio;
+    playBtn.innerHTML = `<i class="fa-solid fa-square"></i> Stop`;
+
+    (function animate() {
+      if (!isPlaying) return;
+      const elapsed = (audioCtx.currentTime - playbackStartTime) * speed;
+      playheadRatio = ((playbackStartRatio * dur) + elapsed) / dur;
+      if (playheadRatio >= endRatio) { stopPreview(); playheadRatio = startRatio; drawWaveform(); return; }
+      drawWaveform();
+      updateTimeLabels();
+      animFrameId = requestAnimationFrame(animate);
+    })();
+  });
+
+  function stopPreview() {
+    if (activeSource) { activeSource.stop(); activeSource = null; }
+    isPlaying = false;
+    cancelAnimationFrame(animFrameId);
+    playBtn.innerHTML = `<i class="fa-solid fa-play"></i> Preview Clip`;
+  }
+
+  exportBtn.addEventListener('click', async () => {
+    updateStatus("Processing FX & Master MP3...", "working");
+
+    const sampleRate = audioBuffer.sampleRate;
+    const speed = parseFloat(speedSlider.value);
+    const rawDur = audioBuffer.duration;
+
+    const startSample = Math.floor(startRatio * rawDur * sampleRate);
+    const endSample = Math.floor(endRatio * rawDur * sampleRate);
+    const rawNumSamples = endSample - startSample;
+
+    const offlineCtx = new OfflineAudioContext(2, Math.floor(rawNumSamples / speed), sampleRate);
+    const bufferSource = offlineCtx.createBufferSource();
+
+    const trimmedBuffer = audioCtx.createBuffer(audioBuffer.numberOfChannels, rawNumSamples, sampleRate);
+    for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+      trimmedBuffer.copyToChannel(audioBuffer.getChannelData(ch).subarray(startSample, endSample), ch);
+    }
+
+    bufferSource.buffer = trimmedBuffer;
+    bufferSource.playbackRate.value = speed;
+
+    let lastNode = bufferSource;
+
+    if (activePreset === 'whatsapp') {
+      const highpass = offlineCtx.createBiquadFilter();
+      highpass.type = 'highpass'; highpass.frequency.value = 180;
+      const presence = offlineCtx.createBiquadFilter();
+      presence.type = 'peaking'; presence.frequency.value = 3000; presence.gain.value = 4;
+      lastNode.connect(highpass); highpass.connect(presence);
+      lastNode = presence;
+    } else if (activePreset === 'bass') {
+      const bass = offlineCtx.createBiquadFilter();
+      bass.type = 'lowshelf'; bass.frequency.value = 120; bass.gain.value = 8;
+      lastNode.connect(bass); lastNode = bass;
+    } else if (activePreset === 'radio') {
+      const bandpass = offlineCtx.createBiquadFilter();
+      bandpass.type = 'bandpass'; bandpass.frequency.value = 1500; bandpass.Q.value = 2.5;
+      lastNode.connect(bandpass); lastNode = bandpass;
+    }
+
+    if (fadeToggle.checked) {
+      const gainNode = offlineCtx.createGain();
+      const processDur = rawNumSamples / sampleRate / speed;
+      gainNode.gain.setValueAtTime(0, 0);
+      gainNode.gain.linearRampToValueAtTime(1, Math.min(0.3, processDur / 4));
+      gainNode.gain.setValueAtTime(1, Math.max(0, processDur - 0.3));
+      gainNode.gain.linearRampToValueAtTime(0, processDur);
+      lastNode.connect(gainNode); lastNode = gainNode;
+    }
+
+    lastNode.connect(offlineCtx.destination);
+    bufferSource.start(0);
+
+    const renderedBuffer = await offlineCtx.startRendering();
+    const numSamples = renderedBuffer.length;
+
+    const left = renderedBuffer.getChannelData(0);
+    const right = renderedBuffer.numberOfChannels > 1 ? renderedBuffer.getChannelData(1) : left;
+
+    const leftInt16 = new Int16Array(numSamples);
+    const rightInt16 = new Int16Array(numSamples);
+    for (let i = 0; i < numSamples; i++) {
+      leftInt16[i] = Math.max(-32768, Math.min(32767, left[i] * 32768));
+      rightInt16[i] = Math.max(-32768, Math.min(32767, right[i] * 32768));
+    }
+
+    const mp3encoder = new lamejs.Mp3Encoder(2, sampleRate, parseInt(bitrateSlider.value));
+    const mp3Data = [];
+    const sampleBlockSize = 1152;
+
+    for (let i = 0; i < numSamples; i += sampleBlockSize) {
+      const leftChunk = leftInt16.subarray(i, i + sampleBlockSize);
+      const rightChunk = rightInt16.subarray(i, i + sampleBlockSize);
+      const mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+      if (mp3buf.length > 0) mp3Data.push(mp3buf);
+    }
+    const mp3buf = mp3encoder.flush();
+    if (mp3buf.length > 0) mp3Data.push(mp3buf);
+
+    const rawMp3Buffer = new Uint8Array(mp3Data.reduce((acc, b) => acc + b.length, 0));
+    let offset = 0;
+    for (let b of mp3Data) { rawMp3Buffer.set(b, offset); offset += b.length; }
+
+    try {
+      const writer = new ID3Writer(rawMp3Buffer.buffer);
+      writer.setFrame('TIT2', trackTitle.value || 'Master Clip')
+            .setFrame('TPE1', [artistTag.value || 'Emerald Studio']);
+
+      if (coverBuffer) {
+        writer.setFrame('APIC', { type: 3, data: coverBuffer, description: 'Cover' });
+      }
+
+      writer.addTag();
+      const taggedBlob = writer.getBlob();
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(taggedBlob);
+      a.download = `${trackTitle.value || 'emerald_clip'}.mp3`;
+      a.click();
+
+      updateStatus("Master export complete!", "active");
+    } catch (e) {
+      updateStatus("Tagging error", "idle");
+    }
+  });
+</script>
+
+</body>
+</html>
