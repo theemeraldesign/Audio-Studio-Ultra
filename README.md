@@ -1,67 +1,60 @@
-<div align="center">
+# AudioStudio Ultra
 
-# 🎛️ AudioStudio Ultra
+**A browser-based audio extraction, editing and export workspace.**
 
-**Master Audio Processing & Editing Suite in Your Browser**
+AudioStudio Ultra brings practical audio editing tools into the browser. It is designed for creators who need to extract audio from supported media, trim tracks, apply sound processing presets and export MP3 files without installing desktop software.
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Launch_App-0088ff?style=for-the-badge)](https://audio-studio-by-emerald.netlify.app/)
+- **Live application:** https://audio-studio-by-emerald.netlify.app/
+- **Source code:** https://github.com/theemeraldesign/Audio-Studio-Ultra
+- **Maintainer:** [@theemeraldesign](https://github.com/theemeraldesign)
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Build](https://img.shields.io/badge/Status-Production_Ready-success)
-![Platform](https://img.shields.io/badge/Platform-Web_Browser-orange)
-![Engine](https://img.shields.io/badge/Engine-Web_Audio_API-0088ff)
+## Features
 
-<p align="center">
-  A high-performance, client-side web workstation to extract, trim, process, and master audio/video files with real-time waveform visualization and custom ID3 metadata tagging.
-</p>
+### Import and extraction
+- Load supported audio formats such as MP3, WAV, AAC and M4A.
+- Extract audio from supported video formats, including MP4, MOV and WebM. Actual support depends on browser decoding capabilities.
+- Process media locally in the browser.
 
-</div>
+### Editing and processing
+- Visual waveform and trim-range controls.
+- Time-based scrubbing and playback.
+- Playback speed adjustment.
+- Flat, voice-focused, bass enhancement and vintage radio-style processing presets.
+- Optional fade-in and fade-out transitions.
 
----
+### Export and metadata
+- MP3 export with configurable bitrate.
+- Track title and artist metadata.
+- Optional embedded album artwork.
+- ID3 metadata writing.
 
-## 🌟 Overview
+## Technology
 
-**AudioStudio Ultra** brings desktop-class audio manipulation directly to the browser with zero server latency. Built for creators, sound designers, and media editors, it decodes multi-format video and audio files into high-quality MP3 masters locally on your device.
+- HTML5, CSS3 and JavaScript.
+- Web Audio API for audio decoding and processing.
+- Canvas API for waveform visualisation.
+- `lamejs` for MP3 encoding.
+- `browser-id3-writer` for ID3 metadata.
 
-👉 **Try it live:** [audio-studio-by-emerald.netlify.app](https://audio-studio-by-emerald.netlify.app/)
+## How to use
 
----
+1. Open the live application in a supported modern browser.
+2. Import an audio or supported video file.
+3. Select the section to keep using the waveform controls.
+4. Choose a processing preset and adjust playback or export settings.
+5. Add track metadata if needed.
+6. Export the processed MP3.
 
-## ✨ Key Features
+## Privacy and browser limitations
 
-* 📁 **Universal Audio/Video Decoding:** Extract audio tracks instantly from `.mp3`, `.wav`, `.aac`, `.m4a`, `.mp4`, `.mov`, `.webm`, and `.mkv`.
-* 🌊 **Interactive Waveform Canvas:** Precision dual-handle audio trimming with live timecode tracking and millisecond scrubbing.
-* 🎚️ **DSP Sound Presets:**
-  * **Flat:** Neutral, uncolored audio output.
-  * **WA Voice Boost:** Equalized high-pass filter optimized for voice note clarity.
-  * **Bass Punch:** Low-shelf boost for punchier low frequencies.
-  * **Vintage Radio:** Narrow band-pass retro sound profiling.
-* ⚡ **Variable Speed & Pitch Engine:** Smooth pitch-preserved playback rate adjustment from `0.5x` to `2.0x`.
-* 🎛️ **Custom Bitrate & Transitions:** Target MP3 outputs from `32 kbps` up to `192 kbps` with optional fade-in and fade-out automation.
-* 🏷️ **ID3 Metadata & Album Art:** Embed custom track titles, artist branding tags, and cover art graphics directly into the exported `.mp3` file.
+The project is designed around local browser processing. Imported media is handled in the user's browser rather than uploaded to an application server. Browser memory, supported codecs, file size and device performance affect which formats and files work reliably.
 
----
+## Project status
 
-## 🛠️ Tech Stack
+The repository contains the application and its documented feature set. Check the live application for the current deployed version and verify browser compatibility with your media before relying on a specific format.
 
-* **Frontend:** HTML5, CSS3, ES6+ JavaScript
-* **Audio Engine:** Web Audio API & Canvas API
-* **MP3 Encoding:** `lamejs`
-* **ID3 Tagging:** `browser-id3-writer`
-* **Icons:** Font Awesome 6
+## Links
 
----
-
-## 🚀 Quick Start
-
-1. Open [AudioStudio Ultra](https://audio-studio-by-emerald.netlify.app/) in your browser.
-2. Drag and drop your audio or video file onto the drop zone.
-3. Select your trim range using the waveform handles.
-4. Choose an audio preset, adjust speed or bitrate, and set your ID3 tags.
-5. Click **Export Master MP3** to render and download your file instantly.
-
----
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for details.
+- [Open AudioStudio Ultra](https://audio-studio-by-emerald.netlify.app/)
+- [Source code](https://github.com/theemeraldesign/Audio-Studio-Ultra)
+- [Report an issue](https://github.com/theemeraldesign/Audio-Studio-Ultra/issues)
